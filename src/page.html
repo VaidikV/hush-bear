@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<!-- Hush, Bear. Includes three.js (MIT licence, copyright three.js authors) and the Averia Serif Libre typeface (SIL Open Font License 1.1). Notices: see CREDITS.md in the project. -->
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hush, Bear</title>
+<meta name="description" content="A cozy browser game. You are a small mouse mending a sleeping bear's quilt, one stitch and one note of a lullaby at a time.">
+<meta property="og:title" content="Hush, Bear">
+<meta property="og:description" content="You are a small mouse. The bear is asleep. The quilt has holes in it.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://vaidikv.github.io/hush-bear/">
+<meta property="og:image" content="https://vaidikv.github.io/hush-bear/media/title.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+/*FONTS*/
+:root{--cream:#f7ead2;--ink:#3b2118;--red:#b8392e;--linen:#efe2c8}
+html,body{margin:0;height:100%;background:#0d0907;overflow:hidden;color:var(--cream);font-family:"Averia Serif Libre",Georgia,serif;-webkit-user-select:none;user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:default}
+canvas.can{cursor:pointer}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+button:focus-visible{outline:3px dashed var(--cream);outline-offset:5px;border-radius:6px}
+#veil{position:fixed;inset:0;background:#0d0907;transition:opacity 2.4s ease;pointer-events:none;display:grid;place-items:center;font-style:italic;font-size:20px}
+#veil.off{opacity:0}
+.low{position:fixed;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;pointer-events:none;text-align:center}
+#cap{padding:70px 24px 92px;width:100%;box-sizing:border-box;font-size:clamp(22px,2.3vw,34px);line-height:1.3;text-wrap:balance;opacity:0;transform:translateY(8px);transition:opacity .7s,transform .9s;text-shadow:0 1px 2px #1a0d08,0 2px 22px #1a0d08cc;background:linear-gradient(#1a0d0800,#1a0d08a6)}
+#cap.on{opacity:1;transform:none}
+#hint{padding-bottom:34px;font-size:18px;line-height:1.45;opacity:0;transition:opacity .5s;text-shadow:0 1px 2px #1a0d08,0 1px 14px #1a0d08}
+#hint.on{opacity:1}
+#hint em{color:#f6cf8e;font-style:normal}
+#title{position:fixed;inset:auto 0 5.5vh;text-align:center;opacity:0;pointer-events:none;transition:opacity 1s}
+#title.on{opacity:1;pointer-events:auto}
+.tag{display:inline-block;background:var(--linen);color:var(--ink);font-weight:700;font-size:23px;padding:13px 32px 14px;border-radius:5px;box-shadow:0 1px 0 #fff8 inset,0 10px 26px #0009;outline:2px dashed #b8392ecc;outline-offset:-7px;transition:transform .25s,background .25s}
+.tag:hover{transform:translateY(-3px) rotate(-.6deg);background:#fff4dd}
+.tag:focus-visible{outline:2px dashed var(--red);outline-offset:-7px;box-shadow:0 0 0 3px var(--cream),0 10px 26px #0009;border-radius:5px}
+.quiet{display:block;margin:16px auto 0;font-size:17px;font-style:italic;padding:6px 12px;text-shadow:0 1px 10px #1a0d08,0 0 3px #1a0d08}
+.quiet:hover{text-decoration:underline;text-underline-offset:4px}
+.quiet[hidden]{display:none}
+#tray{position:fixed;left:0;right:0;bottom:0;padding:60px 20px 22px;opacity:0;pointer-events:none;transition:opacity .35s;background:linear-gradient(#1a0d0800,#1a0d08d0 55%)}
+#tray.on{opacity:1;pointer-events:auto}
+.row{display:flex;justify-content:center;gap:clamp(12px,2.2vw,34px)}
+.scrap{width:clamp(130px,14vw,188px);transform:translateY(60px) rotate(var(--r));transition:transform .55s cubic-bezier(.2,1.3,.4,1) var(--d);text-align:center}
+#tray.on .scrap{transform:rotate(var(--r))}
+#tray.on .scrap:hover,#tray.on .scrap:focus-visible{transform:translateY(-14px) rotate(0) scale(1.05);transition-delay:0s;transition-duration:.25s}
+.scrap img{display:block;width:100%;filter:drop-shadow(0 10px 12px #000a)}
+.scrap b{display:block;font-size:20px;margin-top:8px}
+.scrap i{display:block;font-size:15.5px;line-height:1.3;color:#ecd9b8;margin-top:2px;min-height:2.6em}
+#corner{position:fixed;top:18px;right:20px;display:flex;gap:8px;opacity:0;transition:opacity .8s;pointer-events:none}
+.corner #corner{opacity:.85;pointer-events:auto}
+#corner button{width:42px;height:42px;display:grid;place-items:center;border-radius:50%;background:#2a1710b0}
+#corner button:hover{background:#4a2a1ce0}
+#corner svg{width:22px;height:22px;fill:none;stroke:var(--cream);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.muted .wave{display:none}
+body:not(.muted) .off{display:none}
+#menu{border:0;border-radius:8px;background:var(--linen);color:var(--ink);padding:30px 38px 26px;max-width:430px;box-shadow:0 30px 80px #000c;outline:2px dashed #b8392eaa;outline-offset:-10px;font-size:18px;line-height:1.5}
+#menu::backdrop{background:#1a0d08a0}
+#menu h2{margin:0 0 10px;font-size:27px}
+#menu dl{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;margin:0 0 20px}
+#menu dt{font-weight:700}#menu dd{margin:0}
+#menu .rowb{display:flex;gap:22px;align-items:center}
+#menu .quiet{margin:0;text-shadow:none;padding:4px}
+#menu button:focus-visible{outline-color:var(--red)}
+#end{position:fixed;inset:auto 0 6vh;text-align:center;opacity:0;pointer-events:none;transition:opacity 1.6s}
+#end.on{opacity:1;pointer-events:auto}
+@media (max-width:640px){.scrap i{display:none}.scrap{width:21vw}.scrap b{font-size:15px}#hint{font-size:16px;padding-inline:16px}}
+@media (prefers-reduced-motion:reduce){.scrap,.tag,#cap{transition:opacity .3s}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="A bear asleep under a patchwork quilt"></canvas>
+<div class="low"><div id="cap" role="status" aria-live="polite"></div></div>
+<div class="low"><div id="hint"></div></div>
+<div id="title"><button class="tag" id="go">Begin</button><button class="quiet" id="fresh" hidden>Start a new quilt</button></div>
+<div id="tray"></div>
+<div id="end"><button class="tag" id="stay">Stay a while</button><button class="quiet" id="again">Start another winter</button></div>
+<div id="corner">
+<button id="snd" aria-label="Sound on or off" title="Sound"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="wave" d="M15.5 9.2a4 4 0 0 1 0 5.6M18 6.8a7.5 7.5 0 0 1 0 10.4"/><path class="off" d="M16 10l4.5 4.5M20.5 10L16 14.5"/></svg></button>
+<button id="how" aria-label="How to play" title="How to play"><svg viewBox="0 0 24 24"><path d="M9.2 9.3a2.9 2.9 0 1 1 4.4 2.5c-1 .6-1.6 1.200-1.600 2.400"/><path d="M12 17.600v.1"/></svg></button>
+</div>
+<dialog id="menu"><h2>How to play</h2><dl><dt>Click</dt><dd>the quilt to walk there, a worn patch to mend it, or anybody to say hello</dd><dt>Hold and draw</dt><dd>along the chalk line to sew. You can also click further along, or hold Space, and the mouse will do the rest</dd><dt>Drag</dt><dd>to look around</dd><dt>Scroll</dt><dd>to come closer or lean back</dd></dl><p style="margin:0 0 18px">You can’t get anything wrong. Your quilt is kept for next time.</p><div class="rowb"><button class="tag" id="close">Back to the quilt</button><button class="quiet" id="reset">Start again</button></div></dialog>
+<div id="veil">Threading the needle…</div>
+<script>/*GAME*/</script>
+</body>
+</html>
